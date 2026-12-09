@@ -57,8 +57,8 @@ let
   };
 
   hashMap = {
-    x86_64-linux = "sha256-om4MsWAs4LFhj0shKPKgCdrfmUNchTwtbtDiQnig9Qg="; # desktop-amd64
-    aarch64-linux = "sha256-hvtP+MFhiZ6TtEbf31rJ0MJ4jQprxmrfA1k6QQtetWE="; # desktop-arm64
+    x86_64-linux = "sha256-Kh69mU4OZ59RRh1Jkktuvl1tAk4r8Wb0dQlheeFF4K4="; # desktop-amd64
+    aarch64-linux = "sha256-ZmGWTzRxIRkj7nTYIk4AKCytu9QUinxUZSz0zOJbSHA="; # desktop-arm64
   };
 
   system = stdenv.hostPlatform.system;
