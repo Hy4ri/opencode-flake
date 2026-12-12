@@ -3,6 +3,10 @@
 set -euo pipefail
 
 REPO="anomalyco/opencode"
+# This flake ships OpenCode v2 by default. The no-argument update path tracks
+# the latest stable v2.x.y release only (upstream also publishes other release
+# streams such as process-daemon-* and cli-rs-* previews).
+CHANNEL_MAJOR="2"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 get_hash() {
@@ -26,19 +30,23 @@ if [ -n "${1:-}" ]; then
   version="$1"
   echo "Version provided from argument: $version"
 else
-  echo "Fetching latest version from GitHub..."
-  version=$(curl -fsSL --connect-timeout 10 --max-time 30 --retry 3 --retry-delay 3 --retry-all-errors "https://api.github.com/repos/$REPO/releases/latest" | \
-    grep -oP '"tag_name":\s*"v\K[^"]+' || true)
-  
+  echo "Fetching latest stable v$CHANNEL_MAJOR version from GitHub..."
+  version=$(curl -fsSL --connect-timeout 10 --max-time 30 --retry 3 --retry-delay 3 --retry-all-errors "https://api.github.com/repos/$REPO/releases?per_page=100" | \
+    jq -r --arg major "$CHANNEL_MAJOR" '[.[] | select(.prerelease == false and .draft == false) | .tag_name | select(test("^v" + $major + "\\.[0-9]+\\.[0-9]+$"))][0] // empty | .[1:]' || true)
+
   if [[ -z "$version" ]]; then
-    echo "Error: Failed to fetch latest version from GitHub."
+    echo "Error: Failed to fetch latest stable v$CHANNEL_MAJOR version from GitHub."
     exit 1
   fi
-  echo "Latest version: $version"
+  echo "Latest v$CHANNEL_MAJOR version: $version"
 fi
 
 # Strip leading 'v' if present
 version="${version#v}"
+
+if [[ ! "$version" =~ ^${CHANNEL_MAJOR}\. ]]; then
+  echo "Warning: version $version is not in the v$CHANNEL_MAJOR channel this flake ships by default."
+fi
 
 echo "------------------------------------------------"
 echo "Target Version: $version"

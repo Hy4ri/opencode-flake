@@ -34,16 +34,19 @@ jobs:
             exit 1
           }
 
+          # This flake ships OpenCode v2 by default: track the latest stable
+          # v2.x.y release, ignoring other upstream release streams
+          # (process-daemon-*, cli-rs-* previews) and pre-releases.
           LATEST_VERSION=""
           for i in 1 2 3; do
-            if LATEST_VERSION=$(gh api repos/anomalyco/opencode/releases/latest --jq '.tag_name[1:]' 2>>"$ERR_LOG"); then
+            if LATEST_VERSION=$(gh api 'repos/anomalyco/opencode/releases?per_page=100' --jq '[.[] | select(.prerelease == false and .draft == false) | .tag_name | select(test("^v2\\.[0-9]+\\.[0-9]+$"))][0][1:]' 2>>"$ERR_LOG"); then
               break
             fi
             [ "$i" -lt 3 ] && sleep 5 || true
           done
 
-          if [ -z "$LATEST_VERSION" ]; then
-            die "Could not fetch latest opencode version from GitHub API after 3 attempts. Last error: $(tail -n 1 "$ERR_LOG" 2>/dev/null || echo 'unknown')"
+          if [ -z "$LATEST_VERSION" ] || [ "$LATEST_VERSION" = "null" ]; then
+            die "Could not fetch latest stable v2 opencode version from GitHub API after 3 attempts. Last error: $(tail -n 1 "$ERR_LOG" 2>/dev/null || echo 'unknown')"
           fi
 
           echo "fail_reason=" >> "$GITHUB_OUTPUT"

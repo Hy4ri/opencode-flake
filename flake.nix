@@ -39,7 +39,7 @@
       pkgs = nixpkgsFor.${system};
     in {
       default = pkgs.mkShell {
-        packages = with pkgs; [ curl coreutils nix ];
+        packages = with pkgs; [ curl coreutils nix jq ];
       };
     });
 

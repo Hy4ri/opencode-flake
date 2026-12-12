@@ -7,7 +7,7 @@ Run and install [OpenCode](https://opencode.ai) on NixOS, Home Manager, nix-darw
 
 OpenCode is an AI coding agent. It runs in your terminal (CLI) or as a desktop app.
 
-The flake is updated automatically every day.
+This flake ships OpenCode **v2** by default (latest stable `v2.x.y`; currently 2.5.1). The flake is updated automatically every day.
 
 ## Packages
 
@@ -115,8 +115,8 @@ nix flake update opencode
 
 ```bash
 nix develop                     # shell with the update tools
-./update-version.sh             # latest release
-./update-version.sh 1.16.0      # a specific version
+./update-version.sh             # latest stable v2.x release
+./update-version.sh 2.5.1       # a specific version
 ```
 
 The script downloads every platform archive, computes the hashes, and updates `version.json`, `opencode.nix`, and `opencode-desktop.nix`.
