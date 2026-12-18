@@ -140,10 +140,17 @@ stdenv.mkDerivation {
   installPhase = ''
     runHook preInstall
 
-    # The .deb extracts to opt/OpenCode/. v2 names the binary ai.opencode
-    # (v1 named it ai.opencode.desktop).
+    # Copy application files. Upstream v2.6.3+ ships the real binary at
+    # usr/bin/opencode and turns opt/OpenCode/ai.opencode into a relative
+    # symlink (../../usr/bin/opencode), which would dangle if copied verbatim.
     mkdir -p $out/opt/opencode-desktop
-    cp -r opt/OpenCode/* $out/opt/opencode-desktop/
+    if [ -d opt/OpenCode ]; then
+      cp -r opt/OpenCode/* $out/opt/opencode-desktop/
+    fi
+    if [ -f usr/bin/opencode ] && [ ! -L usr/bin/opencode ]; then
+      rm -f $out/opt/opencode-desktop/ai.opencode
+      install -Dm755 usr/bin/opencode $out/opt/opencode-desktop/ai.opencode
+    fi
 
     # Copy shared assets if present
     if [ -d usr/share ]; then
@@ -151,12 +158,18 @@ stdenv.mkDerivation {
       cp -r usr/share/* $out/share/
     fi
 
-    # Fix desktop file paths (Exec and Icon)
+    # Fix desktop file paths (Exec)
     if [ -d "$out/share/applications" ]; then
       for desktop in $out/share/applications/*.desktop; do
-        [ -f "$desktop" ] && substituteInPlace "$desktop" \
-          --replace-fail /opt/OpenCode/ai.opencode $out/bin/opencode-desktop \
-          --replace-warn /opt/OpenCode/ $out/opt/opencode-desktop/
+        [ -f "$desktop" ] || continue
+        substituteInPlace "$desktop" \
+          --replace-quiet /usr/bin/opencode $out/bin/opencode-desktop \
+          --replace-quiet /opt/OpenCode/ai.opencode $out/bin/opencode-desktop \
+          --replace-quiet /opt/OpenCode/ $out/opt/opencode-desktop/
+        if grep -Eq '^Exec=(/usr/bin/opencode|/opt/OpenCode/)' "$desktop"; then
+          echo "ERROR: unrewritten Exec= path in $desktop" >&2
+          exit 1
+        fi
       done
     fi
 
