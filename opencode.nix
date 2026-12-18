@@ -16,22 +16,22 @@ let
     x86_64-linux = {
       arch = "x64";
       ext = "tar.gz";
-      hash = "sha256-JpWf1m2WxdkkHTCHJamKv97OGTcXQZj1pABBiy9KfTA="; # cli-linux-x64
+      hash = "sha256-3yVR8elct/KiWCZDMDaT+vCdDNoWaJ1fn3sf84C90XA="; # cli-linux-x64
     };
     aarch64-linux = {
       arch = "arm64";
       ext = "tar.gz";
-      hash = "sha256-9UCRDHDufF4syGbCv3wod6H1O99A4rEQ7A/cjGQ5FbA="; # cli-linux-arm64
+      hash = "sha256-FEFsNKi3d6n08WMesXtsTQdcDHuacV1F63eCIXQ3rxk="; # cli-linux-arm64
     };
     x86_64-darwin = {
       arch = "x64";
       ext = "zip";
-      hash = "sha256-0C5vjA753059BXxilCoR2MioZMs48xCmIUa15yuhTzc="; # cli-darwin-x64
+      hash = "sha256-+W0anI2xwIPtz/d0FKj/QBRJ1m84ioF9NJLsqZ2mOhg="; # cli-darwin-x64
     };
     aarch64-darwin = {
       arch = "arm64";
       ext = "zip";
-      hash = "sha256-cccFERKtGf4tTtfENR/lx3GAp0y+aTcqtDqzxl3+304="; # cli-darwin-arm64
+      hash = "sha256-SM+JOiij3xjAOlQaIXTf41/QzbMWzrhBVEUAvPqvwZc="; # cli-darwin-arm64
     };
   };
 
